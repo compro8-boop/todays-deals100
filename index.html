@@ -59,6 +59,18 @@ async function loadProducts(){
    const name=document.createElement("h2");
    name.textContent=p.name||"상품";
    card.appendChild(name);
+   
+if (p.image_url) {
+  const img = document.createElement("img");
+  img.src = p.image_url;
+  img.alt = p.name || "상품 사진";
+  img.style.width = "100%";
+  img.style.height = "auto";
+  img.style.borderRadius = "10px";
+  img.style.marginBottom = "12px";
+  card.appendChild(img);
+}
+
    if(p.price!=null){
     const price=document.createElement("div");
     price.className="price";

@@ -110,6 +110,7 @@ editingId=null;
 }
 async function saveProduct(){
 if(!token)return;
+  const category=document.getElementById("category").value;
 const name=document.getElementById("name").value.trim();
 const price=Number(document.getElementById("price").value);
 const link=document.getElementById("link").value.trim();
@@ -117,7 +118,7 @@ const image_url=document.getElementById("image_url").value.trim()||null;
 if(!name||!link||!Number.isFinite(price)||price<0||document.getElementById("price").value===""){
 message("상품명, 가격, 링크를 확인해주세요.");return;
 }
-const body={name,price,link,image_url};
+const body={name,category,price,link,image_url};
 try{
 const file = document.getElementById("image_file").files[0];
 if (file) {

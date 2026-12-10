@@ -149,6 +149,18 @@ data.forEach(p=>{
 const div=document.createElement("div");div.className="item";
 const title=document.createElement("p");
 title.textContent=p.name+" / "+Number(p.price).toLocaleString("ko-KR")+"원";
+  if (p.image_url) {
+  const img = document.createElement("img");
+  img.src = p.image_url;
+  img.alt = p.name || "상품 사진";
+  img.style.width = "100px";
+  img.style.height = "100px";
+  img.style.objectFit = "contain";
+  img.style.borderRadius = "8px";
+  img.style.display = "block";
+  img.style.marginBottom = "10px";
+  div.appendChild(img);
+  }
 const edit=document.createElement("button");edit.textContent="수정";
 edit.onclick=()=>{
 editingId=p.id;

@@ -175,6 +175,7 @@ edit.onclick=()=>{
 editingId=p.id;
 ["name","price","link","image_url"].forEach(k=>document.getElementById(k).value=p[k]??"");
 document.getElementById("category").value=p.category||"기타";
+  document.getElementById("affiliate_html").value=p.affiliate_html||"";
 window.scrollTo({top:0,behavior:"smooth"});
 };
 const del=document.createElement("button");del.textContent="삭제";del.className="danger";

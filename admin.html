@@ -150,7 +150,7 @@ resetForm();message("저장 완료");await loadProducts();
 }
 async function loadProducts(){
 try{
-const data=await api("/rest/v1/products?select=id,name,category,link,image_url&order=id.desc");
+const data=await api("/rest/v1/products?select=id,name,category,link,image_url,affiliate_html&order=id.desc");
 const list=document.getElementById("list");
 list.replaceChildren();
 if(!data.length){list.textContent="등록된 상품이 없습니다.";return;}

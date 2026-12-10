@@ -83,6 +83,10 @@ img.style.objectFit = "contain";
   img.style.borderRadius = "10px";
   img.style.marginBottom = "12px";
   card.appendChild(img);
+ if (p.link && /^https?:\/\//i.test(p.link)) {
+  img.style.cursor = "pointer";
+  img.onclick = () => window.open(p.link, "_blank", "noopener,noreferrer");
+ }
 }
 
    if(p.price!=null){

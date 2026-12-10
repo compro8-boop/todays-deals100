@@ -115,10 +115,11 @@ const name=document.getElementById("name").value.trim();
 const price=Number(document.getElementById("price").value);
 const link=document.getElementById("link").value.trim();
 const image_url=document.getElementById("image_url").value.trim()||null;
+  const affiliate_html=document.getElementById("affiliate_html").value.trim()||null;
 if(!name||!link||!Number.isFinite(price)||price<0||document.getElementById("price").value===""){
 message("상품명, 가격, 링크를 확인해주세요.");return;
 }
-const body={name,category,price,link,image_url};
+const body={name,category,price,link,image_url,affiliate_html};
 try{
 const file = document.getElementById("image_file").files[0];
 if (file) {

@@ -24,6 +24,10 @@ a.btn{display:block;text-align:center;background:#ed394b;color:white;text-decora
 <p>매일 확인하는 알뜰 쇼핑 정보</p>
 </header>
 <main>
+ <input id="search" type="search"
+placeholder="🔍 상품명 검색"
+oninput="searchProducts()"
+style="width:100%;padding:14px;margin-bottom:15px;border:1px solid #ccc;border-radius:10px;font-size:16px;">
 <p class="notice">상품 가격과 판매 조건은 변경될 수 있습니다.</p>
 <div id="products">상품 정보를 불러오는 중입니다...</div>
 <p class="notice">일부 링크는 제휴 링크일 수 있으며 구매 시 운영자에게 수수료가 지급될 수 있습니다.</p>
@@ -92,6 +96,15 @@ if (p.image_url) {
   box.textContent="상품 정보를 불러오지 못했습니다.";
  }
 }
+ function searchProducts() {
+  const keyword = document.getElementById("search").value.trim().toLowerCase();
+  const cards = document.querySelectorAll("#products .card");
+
+  cards.forEach(card => {
+    const name = card.querySelector("h2")?.textContent.toLowerCase() || "";
+    card.style.display = name.includes(keyword) ? "" : "none";
+  });
+ }
 loadProducts();
 </script>
 </body>

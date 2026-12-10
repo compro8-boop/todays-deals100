@@ -28,6 +28,14 @@ a.btn{display:block;text-align:center;background:#ed394b;color:white;text-decora
 placeholder="🔍 상품명 검색"
 oninput="searchProducts()"
 style="width:100%;padding:14px;margin-bottom:15px;border:1px solid #ccc;border-radius:10px;font-size:16px;">
+ <select id="category" onchange="searchProducts()" style="width:100%;padding:14px;margin-bottom:15px;">
+<option value="">전체 상품</option>
+<option value="식품">식품</option>
+<option value="생활용품">생활용품</option>
+<option value="가전제품">가전제품</option>
+<option value="패션">패션</option>
+<option value="기타">기타</option>
+ </select>
 <p class="notice">상품 가격과 판매 조건은 변경될 수 있습니다.</p>
 <div id="products">상품 정보를 불러오는 중입니다...</div>
 <p class="notice">일부 링크는 제휴 링크일 수 있으며 구매 시 운영자에게 수수료가 지급될 수 있습니다.</p>
@@ -60,6 +68,7 @@ async function loadProducts(){
   products.forEach(p=>{
    const card=document.createElement("div");
    card.className="card";
+   setCategory(card, p.category);
    const name=document.createElement("h2");
    name.textContent=p.name||"상품";
    card.appendChild(name);
@@ -96,13 +105,17 @@ if (p.image_url) {
   box.textContent="상품 정보를 불러오지 못했습니다.";
  }
 }
+ function setCategory(card, category) {
+  card.dataset.category = category || "기타";
+ }
  function searchProducts() {
   const keyword = document.getElementById("search").value.trim().toLowerCase();
   const cards = document.querySelectorAll("#products .card");
+  const category = document.getElementById("category").value;
 
   cards.forEach(card => {
     const name = card.querySelector("h2")?.textContent.toLowerCase() || "";
-    card.style.display = name.includes(keyword) ? "" : "none";
+    card.style.display = name.includes(keyword) && (!category || card.dataset.category === category) ? "" : "none";
   });
  }
 loadProducts();

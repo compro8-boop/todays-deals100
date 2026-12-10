@@ -108,6 +108,7 @@ function resetForm(){
 editingId=null;
 ["name","price","link","image_url"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("image_file").value="";
+  document.getElementById("affiliate_html").value = "";
 }
 async function saveProduct(){
 if(!token)return;

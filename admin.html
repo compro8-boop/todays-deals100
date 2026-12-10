@@ -98,6 +98,7 @@ message("로그아웃했습니다.");
 function resetForm(){
 editingId=null;
 ["name","price","link","image_url"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("image_file").value="";
 }
 async function saveProduct(){
 if(!token)return;

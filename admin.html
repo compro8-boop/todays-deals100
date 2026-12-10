@@ -38,6 +38,7 @@ small{color:#666}
 <input id="price" type="number" min="0" placeholder="가격 (원)">
 <input id="link" type="url" placeholder="쿠팡 제휴 링크">
 <input id="image_url" type="url" placeholder="상품 사진 URL (선택)">
+  <input id="image_file" type="file" accept="image/*">
 <button onclick="saveProduct()">상품 저장</button>
 <button class="secondary" onclick="resetForm()">새 상품 입력</button>
 <small>사진은 현재 이미지 주소 입력 방식입니다. 파일 업로드는 다음 단계에서 추가합니다.</small>
@@ -109,6 +110,24 @@ message("상품명, 가격, 링크를 확인해주세요.");return;
 }
 const body={name,price,link,image_url};
 try{
+const file = document.getElementById("image_file").files[0];
+if (file) {
+  const filename = crypto.randomUUID() + "." + file.name.split(".").pop().toLowerCase();
+  const res = await fetch(
+    URL_BASE + "/storage/v1/object/product-images/" + filename,
+    {
+      method: "POST",
+      headers: {
+        apikey: KEY,
+        Authorization: "Bearer " + token,
+        "Content-Type": file.type
+      },
+      body: file
+    }
+  );
+  if (!res.ok) throw new Error("사진 업로드 실패: " + await res.text());
+  body.image_url = URL_BASE + "/storage/v1/object/public/product-images/" + filename;
+}  
 const path=editingId===null?"/rest/v1/products":"/rest/v1/products?id=eq."+encodeURIComponent(editingId);
 await api(path,{
 method:editingId===null?"POST":"PATCH",

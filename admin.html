@@ -203,13 +203,25 @@ try{
 
 const data=await api("/rest/v1/products?select=id,name,category,price,link,image_url,affiliate_html,expires_at&order=id.desc");
 
+const clicks = await api("/rest/v1/product_clicks?select=product_id");
+
+const clickCounts = {};
+clicks.forEach(c => {
+  clickCounts[c.product_id] = (clickCounts[c.product_id] || 0) + 1;
+});
+
 const list=document.getElementById("list");
 list.replaceChildren();
 if(!data.length){list.textContent="등록된 상품이 없습니다.";return;}
 data.forEach(p=>{
 const div=document.createElement("div");div.className="item";
 const title=document.createElement("p");
-title.textContent=p.name+" / "+Number(p.price).toLocaleString("ko-KR")+"원";
+
+title.textContent =
+  p.name + " / " +
+  Number(p.price).toLocaleString("ko-KR") + "원" +
+  " / 클릭 " + (clickCounts[p.id] || 0) + "회";
+
   if (p.image_url) {
   const img = document.createElement("img");
   img.src = p.image_url;

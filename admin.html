@@ -43,6 +43,10 @@ small{color:#666}
 <option value="기타">기타</option>
   </select>
 <input id="price" type="number" min="0" placeholder="가격 (원)">
+
+<label for="expires_at">할인 종료 날짜 및 시간 (선택)</label>
+<input id="expires_at" type="datetime-local">
+  
 <input id="link" type="url" placeholder="쿠팡 제휴 링크">
 <input id="image_url" type="url" placeholder="상품 사진 URL (선택)">
   <input id="image_file" type="file" accept="image/*">
@@ -132,6 +136,9 @@ message("로그아웃했습니다.");
 }
 function resetForm(){
 editingId=null;
+
+document.getElementById("expires_at").value = "";
+  
 ["name","price","link","image_url"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("image_file").value="";
   document.getElementById("affiliate_html").value = "";
@@ -149,7 +156,17 @@ const imageMatch = htmlCode.match(/<img[^>]+src=["']([^"']+)["']/i);
 if(!name||!link||!Number.isFinite(price)||price<0||document.getElementById("price").value===""){
 message("상품명, 가격, 링크를 확인해주세요.");return;
 }
-const body={name,category,price,link,image_url,affiliate_html};
+
+const expiresValue = document.getElementById("expires_at").value;
+const expires_at = expiresValue
+  ? new Date(expiresValue).toISOString()
+  : null;
+
+const body = {
+  name, category, price, link, image_url,
+  affiliate_html, expires_at
+};
+
   if (imageMatch && !image_url) {
   body.image_url = imageMatch[1];
   }
@@ -183,7 +200,9 @@ resetForm();message("저장 완료");await loadProducts();
 }
 async function loadProducts(){
 try{
-const data=await api("/rest/v1/products?select=id,name,category,price,link,image_url,affiliate_html&order=id.desc");
+
+const data=await api("/rest/v1/products?select=id,name,category,price,link,image_url,affiliate_html,expires_at&order=id.desc");
+
 const list=document.getElementById("list");
 list.replaceChildren();
 if(!data.length){list.textContent="등록된 상품이 없습니다.";return;}
@@ -208,6 +227,14 @@ edit.onclick=()=>{
 editingId=p.id;
 ["name","price","link","image_url"].forEach(k=>document.getElementById(k).value=p[k]??"");
 document.getElementById("category").value=p.category||"기타";
+
+document.getElementById("expires_at").value =
+  p.expires_at
+    ? new Date(new Date(p.expires_at).getTime() -
+        new Date(p.expires_at).getTimezoneOffset() * 60000)
+        .toISOString().slice(0,16)
+    : "";
+  
   document.getElementById("affiliate_html").value=p.affiliate_html||"";
 window.scrollTo({top:0,behavior:"smooth"});
 };

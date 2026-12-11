@@ -130,12 +130,49 @@ img.onclick = () => {
  }
 }
 
-   if(p.price!=null){
-    const price=document.createElement("div");
-    price.className="price";
-    price.textContent=Number(p.price).toLocaleString("ko-KR")+"원";
-    card.appendChild(price);
-   }
+   
+if (p.price != null) {
+  const price = document.createElement("div");
+  price.className = "price";
+
+  const salePrice = Number(p.price);
+  const originalPrice = Number(p.original_price);
+
+  if (p.original_price != null &&
+      originalPrice > salePrice &&
+      salePrice >= 0) {
+
+    const discount = Math.round(
+      (1 - salePrice / originalPrice) * 100
+    );
+
+    const rate = document.createElement("span");
+    rate.textContent = discount + "% ";
+    rate.style.color = "#ed394b";
+    rate.style.fontWeight = "bold";
+    rate.style.fontSize = "22px";
+
+    const oldPrice = document.createElement("div");
+    oldPrice.textContent =
+      originalPrice.toLocaleString("ko-KR") + "원";
+    oldPrice.style.textDecoration = "line-through";
+    oldPrice.style.color = "#999";
+    oldPrice.style.fontSize = "14px";
+
+    price.appendChild(rate);
+    price.append(
+      salePrice.toLocaleString("ko-KR") + "원"
+    );
+    price.appendChild(oldPrice);
+
+  } else {
+    price.textContent =
+      salePrice.toLocaleString("ko-KR") + "원";
+  }
+
+  card.appendChild(price);
+}
+
    if(p.link && /^https?:\/\//i.test(p.link)){
     const a=document.createElement("a");
     a.className="btn";

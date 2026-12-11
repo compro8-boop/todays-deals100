@@ -57,6 +57,22 @@ style="width:100%;padding:14px;margin-bottom:15px;border:1px solid #ccc;border-r
 const SUPABASE_URL = "https://uwclbhrdegfgwygnimnk.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_KrLII95lrwKy-W5SUOoMVg_jmbKeygn";
 
+function recordClick(productId) {
+  fetch(SUPABASE_URL + "/rest/v1/product_clicks", {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=minimal"
+    },
+    body: JSON.stringify({
+      product_id: productId
+    }),
+    keepalive: true
+  }).catch(error => console.error("클릭 기록 실패:", error));
+}
+
 async function loadProducts(){
  const box=document.getElementById("products");
  if(!SUPABASE_URL || !SUPABASE_ANON_KEY){
@@ -105,7 +121,12 @@ img.style.objectFit = "contain";
   card.appendChild(img);
  if (p.link && /^https?:\/\//i.test(p.link)) {
   img.style.cursor = "pointer";
-  img.onclick = () => window.open(p.link, "_blank", "noopener,noreferrer");
+ 
+img.onclick = () => {
+  recordClick(p.id);
+  window.open(p.link, "_blank", "noopener,noreferrer");
+};
+
  }
 }
 
@@ -121,6 +142,8 @@ img.style.objectFit = "contain";
     a.href=p.link;
     a.target="_blank";
     a.rel="noopener noreferrer sponsored";
+
+a.addEventListener("click", () => recordClick(p.id));
     
 const url = p.link.toLowerCase();
 if (url.includes("coupang")) {

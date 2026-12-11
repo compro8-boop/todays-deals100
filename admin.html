@@ -65,16 +65,41 @@ small{color:#666}
 <script>
 const URL_BASE="https://uwclbhrdegfgwygnimnk.supabase.co";
 const KEY="sb_publishable_KrLII95lrwKy-W5SUOoMVg_jmbKeygn";
-let token="",editingId=null;
+let token="",refreshToken="",editingId=null;
 
 function message(t){document.getElementById("message").textContent=t}
+async function renewToken() {
+  if (!refreshToken) throw new Error("다시 로그인해주세요.");
+  const res = await fetch(URL_BASE + "/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    headers: {
+      "apikey": KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({refresh_token: refreshToken})
+  });
+  if (!res.ok) throw new Error("로그인이 만료되었습니다. 다시 로그인해주세요.");
+  const data = await res.json();
+  token = data.access_token;
+  refreshToken = data.refresh_token;
+}  
 async function api(path,options={}){
+
+
+  
 const headers={
 "apikey":KEY,
 "Content-Type":"application/json",
 "Authorization":"Bearer "+(token||KEY),
 ...options.headers
 };
+if (token && refreshToken) {
+  const payload = JSON.parse(atob(token.split(".")[1]));
+  if (payload.exp * 1000 < Date.now() + 60000) {
+    await renewToken();
+    headers["Authorization"] = "Bearer " + token;
+  }
+}  
 const res=await fetch(URL_BASE+path,{...options,headers});
 if(!res.ok)throw new Error((await res.text()).slice(0,250));
 const responseText = await res.text();
@@ -91,6 +116,7 @@ body:JSON.stringify({email,password})
 const data=await res.json();
 if(!res.ok)throw Error("로그인 정보를 확인해주세요.");
 token=data.access_token;
+refreshToken=data.refresh_token;  
 document.getElementById("password").value="";
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("adminBox").classList.remove("hidden");

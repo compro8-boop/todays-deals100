@@ -227,6 +227,22 @@ clicks.forEach(c => {
 const list=document.getElementById("list");
 list.replaceChildren();
 if(!data.length){list.textContent="등록된 상품이 없습니다.";return;}
+  const counts = {};
+data.forEach(p => {
+  const category = p.category || "기타";
+  counts[category] = (counts[category] || 0) + 1;
+});
+
+let summary = document.getElementById("productSummary");
+if (!summary) {
+  summary = document.createElement("div");
+  summary.id = "productSummary";
+  list.parentNode.insertBefore(summary, list);
+}
+summary.style.cssText = "background:#f3f4f6;padding:15px;border-radius:10px;margin-bottom:15px;line-height:2;font-weight:bold;";
+summary.textContent = "전체 상품: " + data.length + "개 | " +
+  Object.entries(counts).map(([name, count]) => name + ": " + count + "개").join(" | ");
+
 data.forEach(p=>{
 const div=document.createElement("div");div.className="item";
 const title=document.createElement("p");

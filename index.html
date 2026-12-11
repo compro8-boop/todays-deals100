@@ -72,7 +72,14 @@ async function loadProducts(){
    }}
   );
   if(!res.ok)throw Error("조회 실패");
-  const products=await res.json();
+  
+const allProducts = await res.json();
+
+const products = allProducts.filter(p => {
+  if (!p.expires_at) return true;
+  return new Date(p.expires_at).getTime() > Date.now();
+});
+
   box.textContent="";
   if(!products.length){
    box.textContent="현재 등록된 특가 상품이 없습니다.";

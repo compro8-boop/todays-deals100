@@ -44,6 +44,9 @@ small{color:#666}
 <option value="패션">패션</option>
 <option value="기타">기타</option>
   </select>
+  
+<input id="original_price" type="number" min="0" placeholder="정가 (원)">
+
 <input id="price" type="number" min="0" placeholder="가격 (원)">
 
 <label for="expires_at">할인 종료 날짜 및 시간 (선택)</label>
@@ -141,13 +144,20 @@ editingId=null;
 
 document.getElementById("expires_at").value = "";
   
-["name","price","link","image_url"].forEach(id=>document.getElementById(id).value="");
+
+["name","price","original_price","link","image_url"].forEach(id=>document.getElementById(id).value="");
+
   document.getElementById("image_file").value="";
   document.getElementById("affiliate_html").value = "";
 }
 async function saveProduct(){
 if(!token)return;
   const category=document.getElementById("category").value;
+  
+const original_price = document.getElementById("original_price").value
+  ? Number(document.getElementById("original_price").value)
+  : null;
+
 const name=document.getElementById("name").value.trim();
 const price=Number(document.getElementById("price").value);
 const link=document.getElementById("link").value.trim();
@@ -166,7 +176,7 @@ const expires_at = expiresValue
 
 const body = {
   name, category, price, link, image_url,
-  affiliate_html, expires_at
+  affiliate_html, expires_at,original_price
 };
 
   if (imageMatch && !image_url) {
@@ -203,7 +213,9 @@ resetForm();message("저장 완료");await loadProducts();
 async function loadProducts(){
 try{
 
-const data=await api("/rest/v1/products?select=id,name,category,price,link,image_url,affiliate_html,expires_at&order=id.desc");
+
+const data=await api("/rest/v1/products?select=id,name,category,price,original_price,link,image_url,affiliate_html,expires_at&order=id.desc");
+
 
 const clicks = await api("/rest/v1/product_clicks?select=product_id");
 
@@ -239,7 +251,9 @@ title.textContent =
 const edit=document.createElement("button");edit.textContent="수정";
 edit.onclick=()=>{
 editingId=p.id;
-["name","price","link","image_url"].forEach(k=>document.getElementById(k).value=p[k]??"");
+
+["name","price","original_price","link","image_url"].forEach(k=>document.getElementById(k).value=p[k]??"");
+
 document.getElementById("category").value=p.category||"기타";
 
 document.getElementById("expires_at").value =
